@@ -1,0 +1,10 @@
+INSERT INTO accounts (name, balance, version) VALUES ('Steve', 1000.00, 0);
+INSERT INTO accounts (name, balance, version) VALUES ('Natasha', 2000.00, 0);
+INSERT INTO accounts (name, balance, version) VALUES ('Tony', 3000.00, 0);
+INSERT INTO accounts (name, balance, version) VALUES ('Bruce', 4000.00, 0);
+INSERT INTO accounts (name, balance, version) VALUES ('Thor', 5000.00, 0);
+INSERT INTO accounts (name, balance, version) VALUES ('Clint', 6000.00, 0);
+INSERT INTO accounts (name, balance, version) VALUES ('Peter', 7000.00, 0);
+INSERT INTO accounts (name, balance, version) VALUES ('Scott', 8000.00, 0);
+INSERT INTO accounts (name, balance, version) VALUES ('Bucky', 9000.00, 0);
+INSERT INTO accounts (name, balance, version) VALUES ('Sam', 10000.00, 0);
