@@ -5,7 +5,7 @@ import com.micahmaclean.digitalbank.account.AccountService;
 import com.micahmaclean.digitalbank.exception.AccountNotFoundException;
 import com.micahmaclean.digitalbank.exception.InsufficientFundsException;
 import com.micahmaclean.digitalbank.exception.SameAccountTransferException;
-import com.micahmaclean.digitalbank.notification.NotificationService;
+import com.micahmaclean.digitalbank.notification.TransferCompletedEvent;
 import com.micahmaclean.digitalbank.transfer.dto.TransferRequest;
 import com.micahmaclean.digitalbank.transfer.dto.TransferResponse;
 import org.junit.jupiter.api.DisplayName;
@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 
@@ -31,7 +32,7 @@ public class TransferServiceTest {
     AccountService accountService;
 
     @Mock
-    NotificationService notificationService;
+    ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     TransferService transferService;
@@ -68,7 +69,7 @@ public class TransferServiceTest {
         assertEquals(BigDecimal.valueOf(900), fromAccount.getBalance());
         assertEquals(BigDecimal.valueOf(2100), toAccount.getBalance());
         assertNotNull(result.id());
-        verify(notificationService).notify(1L, BigDecimal.valueOf(100));
+        verify(eventPublisher).publishEvent(new TransferCompletedEvent(1L, BigDecimal.valueOf(100)));
     }
 
     @Test
