@@ -2,6 +2,9 @@ package com.micahmaclean.digitalbank.transfer;
 
 import com.micahmaclean.digitalbank.account.Account;
 import com.micahmaclean.digitalbank.account.AccountService;
+import com.micahmaclean.digitalbank.exception.AccountNotFoundException;
+import com.micahmaclean.digitalbank.exception.InsufficientFundsException;
+import com.micahmaclean.digitalbank.exception.SameAccountTransferException;
 import com.micahmaclean.digitalbank.notification.NotificationService;
 import com.micahmaclean.digitalbank.transfer.dto.TransferRequest;
 import com.micahmaclean.digitalbank.transfer.dto.TransferResponse;
@@ -69,17 +72,27 @@ public class TransferServiceTest {
     }
 
     @Test
+    @DisplayName("should throw exception when transferring to same account")
+    public void transfer_shouldThrowException_whenSameAccount(){
+        // Arrange
+        TransferRequest request = new TransferRequest(1L, 1L, BigDecimal.valueOf(100));
+
+        // Act and Assert
+        assertThrows(SameAccountTransferException.class, () -> transferService.transfer(request));
+    }
+
+    @Test
     @DisplayName("should throw exception when from account not found")
     public void transfer_shouldThrowException_whenFromAccountNotFound(){
         // Arrange
         when(accountService.findEntityById(1L))
-                .thenThrow(new RuntimeException("Account not found"));
+                .thenThrow(new AccountNotFoundException(1L));
 
         // Act
         TransferRequest request = new TransferRequest(1L, 2L, BigDecimal.valueOf(100));
 
         // Assert
-        assertThrows(RuntimeException.class, () -> transferService.transfer(request));
+        assertThrows(AccountNotFoundException.class, () -> transferService.transfer(request));
     }
 
     @Test
@@ -93,13 +106,13 @@ public class TransferServiceTest {
 
         when(accountService.findEntityById(1L)).thenReturn(fromAccount);
         when(accountService.findEntityById(2L))
-                .thenThrow(new RuntimeException("Account not found"));
+                .thenThrow(new AccountNotFoundException(2L));
 
         // Act
         TransferRequest request = new TransferRequest(1L, 2L, BigDecimal.valueOf(100));
 
         // Assert
-        assertThrows(RuntimeException.class, () -> transferService.transfer(request));
+        assertThrows(AccountNotFoundException.class, () -> transferService.transfer(request));
     }
 
     @Test
@@ -123,6 +136,6 @@ public class TransferServiceTest {
         TransferRequest request = new TransferRequest(1L, 2L, BigDecimal.valueOf(100));
 
         // Assert
-        assertThrows(RuntimeException.class, () -> transferService.transfer(request));
+        assertThrows(InsufficientFundsException.class, () -> transferService.transfer(request));
     }
 }

@@ -1,6 +1,7 @@
 package com.micahmaclean.digitalbank.account;
 
 import com.micahmaclean.digitalbank.account.dto.AccountResponse;
+import com.micahmaclean.digitalbank.exception.AccountNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -36,7 +37,7 @@ public class AccountService {
     // Internal use only - not exposed via controller
     public Account findEntityById(Long id){
         return accountRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+                .orElseThrow(() -> new AccountNotFoundException(id));
     }
 
     public void update(Account account){

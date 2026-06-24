@@ -1,6 +1,7 @@
 package com.micahmaclean.digitalbank.account;
 
 import com.micahmaclean.digitalbank.account.dto.AccountResponse;
+import com.micahmaclean.digitalbank.exception.AccountNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -69,7 +70,7 @@ public class AccountServiceTest {
         when(accountRepository.findById(99L)).thenReturn(Optional.empty());
 
         // Act and Assert
-        assertThrows(RuntimeException.class, () -> accountService.findById(99L));
+        assertThrows(AccountNotFoundException.class, () -> accountService.findById(99L));
     }
 
 }

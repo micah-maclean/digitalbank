@@ -2,6 +2,8 @@ package com.micahmaclean.digitalbank.transfer;
 
 import com.micahmaclean.digitalbank.account.Account;
 import com.micahmaclean.digitalbank.account.AccountService;
+import com.micahmaclean.digitalbank.exception.InsufficientFundsException;
+import com.micahmaclean.digitalbank.exception.SameAccountTransferException;
 import com.micahmaclean.digitalbank.notification.NotificationService;
 import com.micahmaclean.digitalbank.transfer.dto.TransferRequest;
 import com.micahmaclean.digitalbank.transfer.dto.TransferResponse;
@@ -22,6 +24,10 @@ public class TransferService {
 
     @Transactional
     public TransferResponse transfer(TransferRequest transferRequest){
+        if (transferRequest.fromAccountId().equals(transferRequest.toAccountId())) {
+            throw new SameAccountTransferException();
+        }
+
         // Load accounts in consistent ID order to prevent deadlocks in concurrent transfers
         Long firstId = Math.min(transferRequest.fromAccountId(), transferRequest.toAccountId());
         Long secondId = Math.max(transferRequest.fromAccountId(), transferRequest.toAccountId());
@@ -33,7 +39,7 @@ public class TransferService {
         Account toAccount = first.getId().equals(transferRequest.toAccountId()) ? first : second;
 
         if(fromAccount.getBalance().compareTo(transferRequest.amount()) < 0){
-            throw new RuntimeException("Insufficient funds");
+            throw new InsufficientFundsException();
         }
 
         fromAccount.setBalance(fromAccount.getBalance().subtract(transferRequest.amount()));

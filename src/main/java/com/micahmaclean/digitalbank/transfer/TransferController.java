@@ -2,6 +2,7 @@ package com.micahmaclean.digitalbank.transfer;
 
 import com.micahmaclean.digitalbank.transfer.dto.TransferRequest;
 import com.micahmaclean.digitalbank.transfer.dto.TransferResponse;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +20,7 @@ public class TransferController {
     }
 
     @PostMapping
-    public ResponseEntity<TransferResponse> transfer(@RequestBody TransferRequest transferRequest) {
+    public ResponseEntity<TransferResponse> transfer(@Valid @RequestBody TransferRequest transferRequest) {
         TransferResponse transferResponse = transferService.transfer(transferRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(transferResponse);
     }
