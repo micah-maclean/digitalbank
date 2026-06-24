@@ -2,6 +2,7 @@ package com.micahmaclean.digitalbank.transfer;
 
 import com.micahmaclean.digitalbank.account.Account;
 import com.micahmaclean.digitalbank.account.AccountService;
+import com.micahmaclean.digitalbank.notification.NotificationService;
 import com.micahmaclean.digitalbank.transfer.dto.TransferRequest;
 import com.micahmaclean.digitalbank.transfer.dto.TransferResponse;
 import org.springframework.stereotype.Service;
@@ -9,13 +10,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TransferService {
-
     private final TransferRepository transferRepository;
     private final AccountService accountService;
+    private final NotificationService notificationService;
 
-    public TransferService(TransferRepository transferRepository, AccountService accountService) {
+    public TransferService(TransferRepository transferRepository, AccountService accountService, NotificationService notificationService) {
         this.transferRepository = transferRepository;
         this.accountService = accountService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -46,6 +48,8 @@ public class TransferService {
         transfer.setToAccountId(transferRequest.toAccountId());
 
         Transfer savedTransfer = transferRepository.save(transfer);
+
+        notificationService.notify(transferRequest.fromAccountId(), transferRequest.amount());
 
         return new TransferResponse(
                 savedTransfer.getId(),

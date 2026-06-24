@@ -2,6 +2,7 @@ package com.micahmaclean.digitalbank.transfer;
 
 import com.micahmaclean.digitalbank.account.Account;
 import com.micahmaclean.digitalbank.account.AccountService;
+import com.micahmaclean.digitalbank.notification.NotificationService;
 import com.micahmaclean.digitalbank.transfer.dto.TransferRequest;
 import com.micahmaclean.digitalbank.transfer.dto.TransferResponse;
 import org.junit.jupiter.api.DisplayName;
@@ -15,6 +16,7 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -24,6 +26,9 @@ public class TransferServiceTest {
 
     @Mock
     AccountService accountService;
+
+    @Mock
+    NotificationService notificationService;
 
     @InjectMocks
     TransferService transferService;
@@ -60,6 +65,7 @@ public class TransferServiceTest {
         assertEquals(BigDecimal.valueOf(900), fromAccount.getBalance());
         assertEquals(BigDecimal.valueOf(2100), toAccount.getBalance());
         assertNotNull(result.id());
+        verify(notificationService).notify(1L, BigDecimal.valueOf(100));
     }
 
     @Test
