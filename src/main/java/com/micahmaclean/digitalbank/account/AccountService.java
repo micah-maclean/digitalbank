@@ -25,12 +25,21 @@ public class AccountService {
     }
 
     public AccountResponse findById(Long id) {
-        Account account = accountRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+        Account account = findEntityById(id);
         return new AccountResponse(
                 account.getId(),
                 account.getName(),
                 account.getBalance()
         );
+    }
+
+    // Internal use only - not exposed via controller
+    public Account findEntityById(Long id){
+        return accountRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+    }
+
+    public void update(Account account){
+        accountRepository.save(account);
     }
 }
